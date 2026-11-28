@@ -172,3 +172,35 @@ Both queries returned 0 rows.
 - Scan Count decreased from 13 to 1.
 
 **Conclusion:** `OPTION (RECOMPILE)` improved performance by allowing SQL Server to optimize the query based on the current parameter value.
+
+
+
+### Task 8 – When the Estimate Is Wrong
+
+I used the `AuditLogs` table to test a query that sorts one million rows by `OccurredAtUtc`.
+
+The Sort operator spilled data to tempdb:
+
+- Spill Level: 1
+- Spilled Threads: 1
+- Pages Written: 8,309
+- Pages Read: 8,309
+- Estimated Rows: 1,000,000
+- Actual Rows: 1,020,266
+
+The Sort used all its granted memory, but still needed tempdb to complete the operation.
+
+**Fix:**
+
+I created an index on `OccurredAtUtc DESC` and included `Id` and `ActionCode`.
+
+After creating the index, SQL Server read the rows in the required order without using a separate Sort operator.
+
+**Results:**
+
+- Logical Reads decreased from 445,130 to 4,865.
+- CPU Time decreased from 13,390 ms to 563 ms.
+- Elapsed Time decreased from 4,749 ms to 3,143 ms.
+- The Sort operator and tempdb spill warning disappeared.
+
+**Conclusion:** The index provided the required order directly and removed the expensive Sort operation.
