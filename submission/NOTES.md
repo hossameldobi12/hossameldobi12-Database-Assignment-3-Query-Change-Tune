@@ -204,3 +204,40 @@ After creating the index, SQL Server read the rows in the required order without
 - The Sort operator and tempdb spill warning disappeared.
 
 **Conclusion:** The index provided the required order directly and removed the expensive Sort operation.
+
+
+
+### Task 9 – One of Each
+
+**1. DISTINCT on a column without an index**
+
+I used `DISTINCT` on `ActionCode`, which has no index.
+
+SQL Server used `Hash Match (Aggregate)` to remove duplicate values by using a hash table.
+
+**2. The cheaper alternative**
+
+The alternative is `Stream Aggregate`. It reads sorted data and compares each value with the previous one to remove duplicates.
+
+SQL Server can use it efficiently when the data is already sorted, for example, through a suitable index.
+
+**3. DISTINCT on a unique column**
+
+I used `DISTINCT` on `Id`, which is the Primary Key.
+
+SQL Server used an `Index Scan` because `Id` is already unique, so no additional operator was needed to remove duplicates.
+
+
+
+
+
+### Task 10 - Numeric IDs vs GUIDs
+
+Numeric IDs (`INT` and `BIGINT`) are smaller and usually provide better index performance. They are a good choice for most applications that use one database.
+
+GUIDs are larger (16 bytes), but they can be generated outside the database and are useful when multiple systems need to create IDs independently.
+
+**Trade-offs:**
+- Use `INT` or `BIGINT` for smaller indexes and better storage efficiency.
+- Use `GUID` when independent ID generation or distributed systems are important.
+
